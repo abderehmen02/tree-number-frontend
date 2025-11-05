@@ -1,8 +1,9 @@
 import { useForm } from "react-hook-form";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import { appConfig } from "../config/main";
 import { useAuth } from "../store/auth";
+import { useNavigate } from "react-router-dom";
 
 type FormValues = {
   value: string;
@@ -11,6 +12,9 @@ type FormValues = {
 export default function CreateRootNode() {
   const { register, handleSubmit, reset } = useForm<FormValues>();
   const { setToken } = useAuth();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
   const mutation = useMutation({
     mutationFn: async (data: FormValues) => {
       const numericValue = Number(data.value);
@@ -25,6 +29,8 @@ export default function CreateRootNode() {
         }
       );
 
+      queryClient.invalidateQueries({ queryKey: ["all-trees"] });
+
       console.log("response", response);
       return response.data;
     },
@@ -37,8 +43,9 @@ export default function CreateRootNode() {
         setToken(null);
         localStorage.removeItem("token");
         alert("please login first!");
+        navigate("/signin");
       }
-      alert(err.message ?? "Something went wrong");
+      console.error(err.message ?? "Something went wrong");
     },
   });
 

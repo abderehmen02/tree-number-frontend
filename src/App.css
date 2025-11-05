@@ -102,3 +102,12 @@
 .children-box {
   margin-top: 12px;
 }
+
+.treesViewPage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 20px;
+  flex-direction: column;
+  gap: 40px;
+}

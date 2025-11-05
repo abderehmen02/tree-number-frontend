@@ -2,7 +2,7 @@ import { Routes, Route, Link } from "react-router-dom";
 import SignUp from "./pages/signUp";
 import SignIn from "./pages/signIn";
 import TreeView from "./components/treeView";
-import { TreesView } from "./components/treesView";
+import { TreesView } from "./pages/treesView";
 import { AuthProvider } from "./providers/auth";
 
 export default function App() {

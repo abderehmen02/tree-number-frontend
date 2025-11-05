@@ -5,6 +5,8 @@ import { useAuth } from "../store/auth";
 import axios from "axios";
 import { useTreeNodes } from "../store/tree";
 import type { CalcNode } from "../types/node";
+import { attachResultsToTree } from "../utils/nodes";
+import { useNavigate } from "react-router-dom";
 
 type TreeViewProps = {
   tree: CalcNode;
@@ -13,7 +15,7 @@ type TreeViewProps = {
 export default function TreeView({ tree }: TreeViewProps) {
   const { updateTree } = useTreeNodes();
   const { setToken } = useAuth();
-
+  const navigate = useNavigate();
   // Use mutateAsync so callers can await and handle per-node loading
   const addNodeMutation = useMutation({
     mutationFn: async ({
@@ -43,7 +45,7 @@ export default function TreeView({ tree }: TreeViewProps) {
       const newTree = res.data?.data?.newTree ?? res.data?.newTree ?? null;
       if (!newTree) throw new Error("Invalid response from server");
       // update local store
-      updateTree(newTree);
+      updateTree(attachResultsToTree(newTree));
       return newTree;
     },
     onError(err: any) {
@@ -53,7 +55,8 @@ export default function TreeView({ tree }: TreeViewProps) {
         alert("Please log in.");
       } else {
         console.error(err);
-        alert(err.message ?? "Something went wrong");
+        alert(err.message ?? "Session expired! please login again");
+        navigate("/signin");
       }
     },
   });

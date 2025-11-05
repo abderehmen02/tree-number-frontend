@@ -1,17 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTreeNodes } from "../store/tree";
-import TreeView from "./treeView";
+import TreeView from "../components/treeView";
 import axios from "axios";
 import { appConfig } from "../config/main";
 import { useAuth } from "../store/auth";
-import CreateRootNode from "./createRootNode";
+import CreateRootNode from "../components/createRootNode";
 import { CalcNode } from "../types/node";
 import { attachResultsToTree } from "../utils/nodes";
 
 export const TreesView = () => {
   const { trees, setTrees } = useTreeNodes();
   const { token } = useAuth();
-  console.log("trees", trees);
   const { data } = useQuery({
     queryKey: ["all-trees"],
     queryFn: async () => {
@@ -36,10 +35,9 @@ export const TreesView = () => {
       );
     },
   });
-  console.log("token is", token);
 
   return (
-    <div>
+    <div className="treesViewPage">
       {trees?.length && trees?.map((tree) => <TreeView tree={tree} />)}
       {trees === null && <div>loading...</div>}
       {trees?.length === 0 && <div>No trees yet</div>}
