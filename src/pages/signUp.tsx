@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { appConfig } from "../config/main";
+import { useAuth } from "../store/auth";
 
 export default function SignUp() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
+  const { setToken } = useAuth();
 
   const signupMutation = useMutation({
     mutationFn: async (newUser: {
@@ -19,6 +21,14 @@ export default function SignUp() {
         body: JSON.stringify(newUser),
       });
       const data = await res.json();
+      console.log("data");
+      const userInfo = data.user;
+      const token = userInfo.access_token;
+      console.log("token", token);
+      if (token) {
+        setToken(token);
+        localStorage.setItem("token", token);
+      }
       if (!res.ok) throw new Error(data.error || "Failed to signup");
       return data;
     },

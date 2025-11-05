@@ -1,3 +1,7 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 .App {
   text-align: center;
 }
@@ -35,4 +39,66 @@
   to {
     transform: rotate(360deg);
   }
+}
+
+.tree-node {
+  margin-left: 20px;
+  padding-left: 14px;
+  border-left: 2px solid #d4d4d8;
+}
+
+.node-box {
+  padding: 10px;
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  width: fit-content;
+}
+
+.node-text {
+  font-weight: 600;
+  font-size: 14px;
+  color: #111;
+}
+
+.node-actions {
+  margin-top: 6px;
+}
+
+.add-btn {
+  font-size: 12px;
+  padding: 4px 6px;
+  background: #e4e4e7;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.add-panel {
+  display: flex;
+  gap: 6px;
+  margin-top: 5px;
+}
+
+.select-op,
+.num-input {
+  padding: 4px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.confirm-btn {
+  padding: 4px 8px;
+  background: #2563eb;
+  color: white;
+  border-radius: 4px;
+}
+
+.cancel-btn {
+  padding: 4px 6px;
+  background: #f4f4f5;
+  border-radius: 4px;
+}
+
+.children-box {
+  margin-top: 12px;
 }

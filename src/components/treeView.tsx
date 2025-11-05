@@ -1,59 +1,71 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { CalcNode } from "../types/node";
+import { useMutation } from "@tanstack/react-query";
 import TreeNode from "./treeNode";
 import { appConfig } from "../config/main";
+import { useAuth } from "../store/auth";
+import axios from "axios";
+import { useTreeNodes } from "../store/tree";
+import type { CalcNode } from "../types/node";
 
 type TreeViewProps = {
   tree: CalcNode;
 };
 
 export default function TreeView({ tree }: TreeViewProps) {
-  const queryClient = useQueryClient();
+  const { updateTree } = useTreeNodes();
+  const { setToken } = useAuth();
 
+  // Use mutateAsync so callers can await and handle per-node loading
   const addNodeMutation = useMutation({
     mutationFn: async ({
       parentId,
       operation,
       rightNumber,
     }: {
-      parentId: string;
+      parentId: number;
       operation: string;
       rightNumber: number;
     }) => {
       const token = localStorage.getItem("token");
-      const res = await fetch(
+      const res = await axios.post(
         `${appConfig.backendUrl}/tree-nodes/add-child-node`,
         {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: token ? `Bearer ${token}` : "",
-          },
-          body: JSON.stringify({
-            parentId,
-            startingNode: tree.id,
-            operation,
-            value: rightNumber,
-          }),
+          parentId,
+          startingNode: tree.id,
+          operation,
+          value: rightNumber,
+        },
+        {
+          headers: { Authorization: token ? `Bearer ${token}` : "" },
         }
       );
 
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Failed to add node");
-      return data;
+      // adapt to your API shape
+      const newTree = res.data?.data?.newTree ?? res.data?.newTree ?? null;
+      if (!newTree) throw new Error("Invalid response from server");
+      // update local store
+      updateTree(newTree);
+      return newTree;
     },
-    onSuccess: () => {
-      // Re-fetch tree from server
-      //   queryClient.invalidateQueries({});
+    onError(err: any) {
+      if (err?.response?.status === 401) {
+        setToken(null);
+        localStorage.removeItem("token");
+        alert("Please log in.");
+      } else {
+        console.error(err);
+        alert(err.message ?? "Something went wrong");
+      }
     },
   });
 
+  // We pass a function that returns the mutation promise so TreeNode can await it
+  const handleAddChild = (
+    parentId: number,
+    operation: string,
+    rightNumber: number
+  ) => addNodeMutation.mutateAsync({ parentId, operation, rightNumber });
+
   return (
-    <TreeNode
-      node={tree}
-      onAddChild={(parentId, operation, rightNumber) =>
-        addNodeMutation.mutate({ parentId, operation, rightNumber })
-      }
-    />
+    <TreeNode node={tree} parentValue={undefined} onAddChild={handleAddChild} />
   );
 }
